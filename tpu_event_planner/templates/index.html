@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система планирования мероприятий ТПУ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #007cba 0%, #005a87 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .section {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        h2 {
+            color: #007cba;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-left: 4px solid #007cba;
+            padding-left: 15px;
+        }
+        
+        h3 {
+            color: #005a87;
+            margin: 15px 0;
+        }
+        
+        .upload-area {
+            border: 3px dashed #007cba;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f8faff;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #edf4ff;
+            border-color: #005a87;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #007cba;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #007cba 0%, #005a87 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 124, 186, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+        }
+        
+        .event-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #007cba;
+            transition: transform 0.3s;
+        }
+        
+        .event-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .event-card h3 {
+            color: #007cba;
+            margin-bottom: 10px;
+        }
+        
+        .event-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .event-meta span {
+            background: #f0f8ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007cba;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+		
+		/* Стили для формы ручного ввода */
+		.manual-entry-form {
+			background: #f8f9fa;
+			padding: 20px;
+			border-radius: 10px;
+			border: 1px solid #dee2e6;
+		}
+
+		.form-row {
+			display: flex;
+			gap: 15px;
+			margin-bottom: 15px;
+			flex-wrap: wrap;
+		}
+
+		.form-group {
+			flex: 1;
+			min-width: 200px;
+		}
+
+		.form-group.full-width {
+			flex: 100%;
+		}
+
+		.manual-entry-form label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: 600;
+			color: #495057;
+		}
+
+		.manual-entry-form input,
+		.manual-entry-form select,
+		.manual-entry-form textarea {
+			width: 100%;
+			padding: 10px;
+			border: 2px solid #ced4da;
+			border-radius: 6px;
+			font-size: 14px;
+			transition: border 0.3s;
+		}
+
+		.manual-entry-form input:focus,
+		.manual-entry-form select:focus,
+		.manual-entry-form textarea:focus {
+			border-color: #007cba;
+			outline: none;
+			box-shadow: 0 0 0 3px rgba(0, 124, 186, 0.1);
+		}
+
+		.form-actions {
+			display: flex;
+			gap: 10px;
+			margin-top: 20px;
+		}
+
+		/* Стили для кнопок удаления в карточках */
+		.delete-btn {
+			background: #dc3545;
+			color: white;
+			border: none;
+			padding: 5px 10px;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 12px;
+			margin-top: 10px;
+			transition: background 0.3s;
+		}
+
+		.delete-btn:hover {
+			background: #bd2130;
+		}
+
+		/* Стили для карточки источника */
+		.event-source {
+			display: inline-block;
+			padding: 3px 8px;
+			border-radius: 12px;
+			font-size: 11px;
+			font-weight: bold;
+			margin-left: 10px;
+		}
+
+		.source-manual {
+			background: #28a745;
+			color: white;
+		}
+
+		.source-html {
+			background: #17a2b8;
+			color: white;
+		}
+
+		.source-pdf {
+			background: #6f42c1;
+			color: white;
+		}
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+		
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Система планирования мероприятий ТПУ</h1>
+            <p>Импортируйте, планируйте и экспортируйте расписание мероприятий</p>
+        </div>
+        
+        <div class="section">
+            <h2>📥 Импорт мероприятий</h2>
+            
+            <div class="upload-area">
+                <h3>Импорт из HTML</h3>
+                <p>Вставьте HTML код с таблицей мероприятий:</p>
+                <textarea id="htmlContent" rows="12" placeholder="<!-- Пример HTML таблицы -->
+<table>
+  <tr><th>Название</th><th>Дата</th><th>Время</th><th>Место</th></tr>
+  <tr><td>Научная конференция</td><td>15.11.2024</td><td>10:00</td><td>Главный корпус</td></tr>
+  <tr><td>Семинар по AI</td><td>18.11.2024</td><td>14:30</td><td>Корпус №8</td></tr>
+</table>"></textarea>
+                <button class="btn" onclick="importFromHTML()">📄 Импортировать HTML</button>
+            </div>
+            
+            <div class="upload-area">
+                <h3>Импорт из PDF (тест)</h3>
+                <p>Для тестирования используйте готовый HTML пример:</p>
+                <button class="btn" onclick="loadExample()">📋 Загрузить пример</button>
+            </div>
+        </div>
+        
+		<div class="section">
+    <h2>✍️ Добавить мероприятие вручную</h2>
+    
+    <div class="manual-entry-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="eventName">Название мероприятия *</label>
+                <input type="text" id="eventName" placeholder="Например: Научная конференция">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="eventDate">Дата *</label>
+                <input type="date" id="eventDate" value="2024-11-15">
+            </div>
+            
+            <div class="form-group">
+                <label for="eventTime">Время *</label>
+                <input type="time" id="eventTime" value="10:00">
+            </div>
+            
+            <div class="form-group">
+                <label for="eventCategory">Категория</label>
+                <select id="eventCategory">
+                    <option value="Научная">Научная</option>
+                    <option value="Культурная">Культурная</option>
+                    <option value="Спортивная">Спортивная</option>
+                    <option value="Образовательная">Образовательная</option>
+                    <option value="Общее" selected>Общее</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="eventLocation">Место проведения</label>
+                <input type="text" id="eventLocation" placeholder="Например: Главный корпус, ауд. 301" value="ТПУ">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group full-width">
+                <label for="eventDescription">Описание</label>
+                <textarea id="eventDescription" rows="3" placeholder="Детальное описание мероприятия..."></textarea>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button class="btn" onclick="addManualEvent()">✅ Добавить мероприятие</button>
+            <button class="btn btn-secondary" onclick="clearManualForm()">🗑️ Очистить форму</button>
+        </div>
+    </div>
+</div>
+		
+		<div class="stats" id="statsSection">
+			<div class="stat-item">
+				<div class="stat-value" id="eventsCount">0</div>
+				<div class="stat-label">Всего мероприятий</div>
+			</div>
+			<div class="stat-item">
+				<div class="stat-value" id="htmlCount">0</div>
+				<div class="stat-label">Из HTML</div>
+			</div>
+			<div class="stat-item">
+				<div class="stat-value" id="pdfCount">0</div>
+				<div class="stat-label">Из PDF</div>
+			</div>
+			<!-- Ручные мероприятия будут добавлены динамически -->
+		</div>
+        
+        <div class="section">
+            <h2>📅 Запланированные мероприятия</h2>
+            <div id="eventsList">
+                <div class="event-card">
+                    <h3>👈 Начните с импорта мероприятий</h3>
+                    <p>Используйте форму выше для импорта данных из HTML или PDF</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>📤 Экспорт и управление</h2>
+            <button class="btn" onclick="exportToICal()">📥 Экспорт в iCal файл</button>
+            <button class="btn btn-secondary" onclick="refreshEvents()">🔄 Обновить список</button>
+            <button class="btn btn-danger" onclick="clearEvents()">🗑️ Очистить всё</button>
+        </div>
+        
+        <div class="footer">
+            <p>Томский политехнический университет | Система автоматизированного планирования мероприятий</p>
+            <p>© 2025</p>
+        </div>
+    </div>
+    
+    <!-- Сообщения -->
+    <div id="alertSuccess" class="alert alert-success" style="position: fixed; top: 20px; right: 20px; width: 300px; z-index: 1000;"></div>
+    <div id="alertError" class="alert alert-error" style="position: fixed; top: 20px; right: 20px; width: 300px; z-index: 1000;"></div>
+    
+    <script>
+        let events = [];
+        
+        // Показать сообщение
+        function showAlert(message, type = 'success') {
+            const alertDiv = type === 'success' ? 
+                document.getElementById('alertSuccess') : 
+                document.getElementById('alertError');
+            
+            alertDiv.textContent = message;
+            alertDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Загрузить пример HTML
+        function loadExample() {
+            const exampleHTML = `<!DOCTYPE html>
+<html>
+<body>
+<h2>Пример мероприятий ТПУ</h2>
+<table border="1">
+<tr><th>Название мероприятия</th><th>Дата</th><th>Время</th><th>Место</th></tr>
+<tr><td>Международная научная конференция "Энергетика будущего"</td><td>15.11.2024</td><td>10:00</td><td>Главный корпус, ауд. 301</td></tr>
+<tr><td>Научный семинар "Искусственный интеллект в образовании"</td><td>18.11.2024</td><td>14:30</td><td>Корпус №8, ауд. 105</td></tr>
+<tr><td>Конференция молодых ученых "Инновации в технике"</td><td>22.11.2024</td><td>09:00</td><td>Научная библиотека</td></tr>
+<tr><td>Концерт студенческих коллективов "Осенний бриз"</td><td>12.11.2024</td><td>18:00</td><td>ДК ТПУ</td></tr>
+<tr><td>Выставка "Художественное творчество студентов"</td><td>16.11.2024</td><td>10:00</td><td>Галерея главного корпуса</td></tr>
+</table>
+</body>
+</html>`;
+            
+            document.getElementById('htmlContent').value = exampleHTML;
+            showAlert('Пример HTML загружен! Теперь нажмите "Импортировать HTML"');
+        }
+        
+        // Импорт из HTML
+        async function importFromHTML() {
+            const htmlContent = document.getElementById('htmlContent').value;
+            if (!htmlContent.trim()) {
+                showAlert('Введите HTML код!', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/import/html_direct', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ html_content: htmlContent })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showAlert(data.error, 'error');
+                } else {
+                    showAlert(`Импортировано ${data.events.length} мероприятий!`);
+                    await refreshEvents();
+                }
+            } catch (error) {
+                console.error('Ошибка импорта:', error);
+                showAlert('Ошибка при импорте: ' + error.message, 'error');
+            }
+        }
+        
+        // Обновить список мероприятий
+        async function refreshEvents() {
+            try {
+                const response = await fetch('/events');
+                const data = await response.json();
+                events = data.events;
+                displayEvents(events);
+            } catch (error) {
+                console.error('Ошибка загрузки мероприятий:', error);
+            }
+        }
+        
+        // Отобразить мероприятия
+        function displayEvents(events) {
+            const eventsList = document.getElementById('eventsList');
+            const eventsCount = document.getElementById('eventsCount');
+            const htmlCount = document.getElementById('htmlCount');
+            const pdfCount = document.getElementById('pdfCount');
+            
+            // Обновляем статистику
+            eventsCount.textContent = events.length;
+            htmlCount.textContent = events.filter(e => e.source === 'html').length;
+            pdfCount.textContent = events.filter(e => e.source === 'pdf').length;
+            
+            if (events.length === 0) {
+                eventsList.innerHTML = `
+                    <div class="event-card">
+                        <h3>📭 Нет мероприятий</h3>
+                        <p>Импортируйте мероприятия из HTML или PDF</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            eventsList.innerHTML = '';
+            
+            events.forEach((event, index) => {
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                eventCard.innerHTML = `
+                    <h3>${event.name}</h3>
+                    <p>${event.description || 'Без описания'}</p>
+                    <div class="event-meta">
+                        <span>📅 ${event.date} ${event.time}</span>
+                        <span>📍 ${event.location}</span>
+                        <span>📚 ${event.source === 'html' ? 'HTML' : 'PDF'}</span>
+                    </div>
+                `;
+                eventsList.appendChild(eventCard);
+            });
+        }
+        
+        // Экспорт в iCal
+        function exportToICal() {
+            if (events.length === 0) {
+                showAlert('Нет мероприятий для экспорта!', 'error');
+                return;
+            }
+            
+            window.location.href = '/export/ical';
+            showAlert('Экспорт в iCal начат. Файл скачается автоматически.');
+        }
+        
+        // Очистить все мероприятия
+        async function clearEvents() {
+            if (events.length === 0) {
+                showAlert('Нет мероприятий для очистки', 'error');
+                return;
+            }
+            
+            if (!confirm(`Вы уверены, что хотите удалить все ${events.length} мероприятий?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/events/clear', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                showAlert(data.message);
+                await refreshEvents();
+            } catch (error) {
+                showAlert('Ошибка при очистке: ' + error.message, 'error');
+            }
+        }
+        
+        // Загрузить мероприятия при старте
+        document.addEventListener('DOMContentLoaded', refreshEvents);
+	
+		// Функция добавления мероприятия вручную
+		async function addManualEvent() {
+			const name = document.getElementById('eventName').value.trim();
+			const dateInput = document.getElementById('eventDate').value;
+			const time = document.getElementById('eventTime').value;
+			const location = document.getElementById('eventLocation').value.trim();
+			const description = document.getElementById('eventDescription').value.trim();
+			const category = document.getElementById('eventCategory').value;
+			
+			// Проверка обязательных полей
+			if (!name) {
+				showAlert('Введите название мероприятия!', 'error');
+				return;
+			}
+			
+			if (!dateInput) {
+				showAlert('Выберите дату!', 'error');
+				return;
+			}
+			
+			// Преобразуем дату в формат DD.MM.YYYY
+			const dateObj = new Date(dateInput);
+			const formattedDate = `${String(dateObj.getDate()).padStart(2, '0')}.${String(dateObj.getMonth() + 1).padStart(2, '0')}.${dateObj.getFullYear()}`;
+			
+			// Создаем объект мероприятия
+			const eventData = {
+				name: name,
+				date: formattedDate,
+				time: time,
+				location: location || 'ТПУ',
+				description: description,
+				category: category
+			};
+			
+			try {
+				const response = await fetch('/events/add', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(eventData)
+				});
+				
+				const data = await response.json();
+				
+				if (data.error) {
+					showAlert('Ошибка: ' + data.error, 'error');
+				} else {
+					showAlert(`✅ Мероприятие "${name}" добавлено!`);
+					
+					// Очищаем форму
+					clearManualForm();
+					
+					// Обновляем список
+					await refreshEvents();
+				}
+			} catch (error) {
+				console.error('Ошибка добавления:', error);
+				showAlert('Ошибка при добавлении: ' + error.message, 'error');
+			}
+		}
+
+		// Функция очистки формы
+		function clearManualForm() {
+			document.getElementById('eventName').value = '';
+			document.getElementById('eventDate').value = '2024-11-15';
+			document.getElementById('eventTime').value = '10:00';
+			document.getElementById('eventLocation').value = 'ТПУ';
+			document.getElementById('eventDescription').value = '';
+			document.getElementById('eventCategory').value = 'Общее';
+			showAlert('Форма очищена', 'success');
+		}
+
+		// Функция удаления мероприятия
+		async function deleteEventById(eventId) {
+			if (!confirm('Удалить это мероприятие?')) {
+				return;
+			}
+			
+			try {
+				const response = await fetch(`/events/${eventId}`, {
+					method: 'DELETE'
+				});
+				
+				const data = await response.json();
+				
+				if (data.error) {
+					showAlert(data.error, 'error');
+				} else {
+					showAlert(`🗑️ Мероприятие удалено!`);
+					await refreshEvents();
+				}
+			} catch (error) {
+				showAlert('Ошибка при удалении: ' + error.message, 'error');
+			}
+		}
+
+		// Обновите функцию displayEvents для показа кнопок удаления
+		function displayEvents(events) {
+			const eventsList = document.getElementById('eventsList');
+			const eventsCount = document.getElementById('eventsCount');
+			const htmlCount = document.getElementById('htmlCount');
+			const pdfCount = document.getElementById('pdfCount');
+			const manualCount = document.getElementById('manualCount');
+			
+			// Обновляем статистику
+			eventsCount.textContent = events.length;
+			htmlCount.textContent = events.filter(e => e.source === 'html').length;
+			pdfCount.textContent = events.filter(e => e.source === 'pdf').length;
+			
+			// Добавляем счетчик ручных мероприятий
+			const manualEvents = events.filter(e => e.source === 'manual').length;
+			if (!manualCount) {
+				// Добавляем элемент для ручных мероприятий в статистику
+				const statsSection = document.querySelector('.stats');
+				if (statsSection) {
+					const manualStat = document.createElement('div');
+					manualStat.className = 'stat-item';
+					manualStat.innerHTML = `
+						<div class="stat-value" id="manualCount">${manualEvents}</div>
+						<div class="stat-label">Вручную</div>
+					`;
+					statsSection.appendChild(manualStat);
+				}
+			} else {
+				manualCount.textContent = manualEvents;
+			}
+			
+			if (events.length === 0) {
+				eventsList.innerHTML = `
+					<div class="event-card">
+						<h3>📭 Нет мероприятий</h3>
+						<p>Добавьте мероприятия через форму выше</p>
+					</div>
+				`;
+				return;
+			}
+			
+			// Сортируем по дате
+			events.sort((a, b) => {
+				try {
+					const dateA = a.date.split('.').reverse().join('-');
+					const dateB = b.date.split('.').reverse().join('-');
+					return new Date(dateA) - new Date(dateB);
+				} catch {
+					return 0;
+				}
+			});
+			
+			eventsList.innerHTML = '';
+			
+			events.forEach((event) => {
+				const eventCard = document.createElement('div');
+				eventCard.className = 'event-card';
+				
+				// Определяем иконку по категории
+				let icon = '📅';
+				if (event.category) {
+					if (event.category.includes('Науч')) icon = '🔬';
+					else if (event.category.includes('Культ')) icon = '🎭';
+					else if (event.category.includes('Спорт')) icon = '⚽';
+					else if (event.category.includes('Образ')) icon = '📚';
+				}
+				
+				// Определяем цвет источника
+				let sourceClass = '';
+				if (event.source === 'manual') sourceClass = 'source-manual';
+				else if (event.source === 'html') sourceClass = 'source-html';
+				else if (event.source === 'pdf') sourceClass = 'source-pdf';
+				
+				eventCard.innerHTML = `
+					<div style="display: flex; justify-content: space-between; align-items: start;">
+						<h3>${icon} ${event.name}</h3>
+						<span class="event-source ${sourceClass}">
+							${event.source === 'manual' ? 'РУЧНОЙ' : 
+							  event.source === 'html' ? 'HTML' : 'PDF'}
+						</span>
+					</div>
+					${event.description ? `<p>${event.description}</p>` : ''}
+					<div class="event-meta">
+						<span>📅 ${event.date} ${event.time}</span>
+						<span>📍 ${event.location}</span>
+						${event.category ? `<span>🏷️ ${event.category}</span>` : ''}
+					</div>
+					${event.source === 'manual' ? 
+						`<button class="delete-btn" onclick="deleteEventById(${event.id})">🗑️ Удалить</button>` : 
+						''}
+				`;
+				eventsList.appendChild(eventCard);
+			});
+		}
+    </script>
+</body>
+</html>
